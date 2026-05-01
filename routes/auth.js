@@ -9,7 +9,7 @@ const { authenticateToken } = require('../middleware/auth');
 const router = express.Router();
 
 const signToken = (user) =>
-  jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET || 'skytech_secret', { expiresIn: '7d' });
+  jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
 router.post('/register', [
   body('name').trim().notEmpty().withMessage('Name required'),
@@ -23,7 +23,8 @@ router.post('/register', [
     if (await User.findOne({ email: req.body.email }))
       return res.status(409).json({ error: 'Email already registered.' });
 
-    const user  = await new User(req.body).save();
+    const { name, email, password, phone } = req.body;
+    const user  = await new User({ name, email, password, phone }).save();
     const token = signToken(user);
     res.cookie('token', token, { httpOnly: true, maxAge: 7 * 86400000 });
     req.session.userId = user._id;

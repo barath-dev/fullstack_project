@@ -32,6 +32,14 @@ const rateLimit    = require('express-rate-limit');
 const { Server }   = require('socket.io');
 require('dotenv').config();
 
+// Fail fast if required secrets are absent
+const REQUIRED_ENV = ['JWT_SECRET', 'SESSION_SECRET', 'MONGO_URI'];
+const missing = REQUIRED_ENV.filter(k => !process.env[k]);
+if (missing.length) {
+  console.error(`Missing required environment variables: ${missing.join(', ')}`);
+  process.exit(1);
+}
+
 // ── Route files ───────────────────────────────────────────────
 const authRoutes    = require('./routes/auth');
 const enquiryRoutes = require('./routes/enquiry');
@@ -120,7 +128,7 @@ app.use(express.json());                            // Unit III: body parser
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser(process.env.SESSION_SECRET));  // Unit V: cookie-parser
 app.use(session({                                   // Unit V: express-session
-  secret: process.env.SESSION_SECRET || 'skytech_secret',
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {

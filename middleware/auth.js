@@ -12,7 +12,7 @@ const authenticateToken = async (req, res, next) => {
 
     if (!token) return res.status(401).json({ error: 'No token. Access denied.' });
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'skytech_secret');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = await User.findById(decoded.id).select('-password');
     if (!req.user) return res.status(401).json({ error: 'User not found.' });
     next();
